@@ -29,6 +29,8 @@ export SSH_USER=deploy
 export SSH_KEY_PATH=~/.ssh/id_rsa  # Optional, uses SSH agent if not set
 ```
 
+In Claude Code each Bash tool call starts a new shell: put the exports in the same command as the script, or pass `--host` and `--user` instead.
+
 ### Execute Commands
 
 ```bash

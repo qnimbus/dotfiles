@@ -64,6 +64,8 @@ source scripts/get_secret.sh "<item-name>" "<field-name>" "<ENV_VAR_NAME>"
 source scripts/get_secret.sh "<item-name>" "<field-name>" "<ENV_VAR_NAME>" "<vault-name>"
 ```
 
+Each Bash tool call starts a new shell, so an exported variable is gone in the next call. Source the script and use the variable in the same command, joined with `&&`.
+
 **Examples:**
 
 ```bash
@@ -72,9 +74,6 @@ source scripts/get_secret.sh "GitHub API Token" "credential" "GITHUB_TOKEN"
 
 # Get database password from Infrastructure vault
 source scripts/get_secret.sh "Production DB" "password" "DB_PASSWORD" "Infrastructure"
-
-# Get SSH private key
-source scripts/get_secret.sh "Production Server SSH" "private key" "SSH_PRIVATE_KEY"
 ```
 
 **Important**: The script confirms retrieval without showing the secret:
@@ -143,21 +142,14 @@ psql "postgresql://$DB_USER:$DB_PASSWORD@$DB_HOST:$DB_PORT/mydb"
 
 ### Workflow: Use SSH Key
 
+Don't retrieve a private key. Let the 1Password SSH agent sign with it, so the key never leaves 1Password:
+
 ```bash
-# 1. Retrieve SSH private key
-source scripts/get_secret.sh "Production Server SSH" "private key" "SSH_PRIVATE_KEY"
-
-# 2. Write to temporary file with proper permissions
-echo "$SSH_PRIVATE_KEY" > /tmp/ssh_key
-chmod 600 /tmp/ssh_key
-
-# 3. Use for SSH connection
-ssh -i /tmp/ssh_key user@server.example.com
-
-# 4. Clean up
-rm /tmp/ssh_key
-unset SSH_PRIVATE_KEY
+ssh.exe user@server.example.com   # WSL: the Windows client talks to the 1Password agent
+ssh user@server.example.com       # elsewhere, with the agent enabled in 1Password
 ```
+
+This needs the key stored as an SSH Key item and the SSH agent turned on in 1Password's developer settings. The `ssh` skill's scripts pick `ssh.exe` on WSL themselves. If the agent doesn't offer the key, ask the user to enable it.
 
 ## Field Names Reference
 
@@ -203,7 +195,7 @@ For detailed information about the 1Password CLI:
 
 1. **Clean up after use**: Unset environment variables when done:
    ```bash
-   unset GITHUB_TOKEN DB_PASSWORD SSH_PRIVATE_KEY
+   unset GITHUB_TOKEN DB_PASSWORD
    ```
 
 2. **Minimize exposure time**: Retrieve secrets only when needed, unset immediately after use

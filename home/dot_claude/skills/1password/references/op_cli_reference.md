@@ -117,16 +117,9 @@ source scripts/get_secret.sh "Production DB" "hostname" "DB_HOST" "Infrastructur
 psql "postgresql://user:$DB_PASSWORD@$DB_HOST/mydb"
 ```
 
-### Retrieve SSH Key
-```bash
-# Get SSH private key
-source scripts/get_secret.sh "Production Server SSH" "private key" "SSH_PRIVATE_KEY"
+### SSH Keys
 
-# Write to temp file (be careful with permissions)
-echo "$SSH_PRIVATE_KEY" > /tmp/ssh_key
-chmod 600 /tmp/ssh_key
-ssh -i /tmp/ssh_key user@server
-```
+Don't retrieve a private key. Use the 1Password SSH agent; see "Workflow: Use SSH Key" in `SKILL.md`.
 
 ## Security Best Practices
 

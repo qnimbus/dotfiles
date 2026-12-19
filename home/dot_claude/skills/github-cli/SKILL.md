@@ -7,33 +7,9 @@ description: Interact with GitHub using the 'gh' command-line tool for repositor
 
 Interact with GitHub using the `gh` command-line tool for comprehensive repository and project management.
 
-## Prerequisites and Authentication
+## Authentication
 
-**IMPORTANT:** The GitHub CLI requires authentication before use. The user must authenticate themselves.
-
-### Check Authentication Status
-
-Always verify authentication before attempting GitHub operations:
-
-```bash
-gh auth status
-```
-
-If not authenticated, the output will indicate login is required.
-
-### User Authentication Required
-
-If `gh auth status` shows the user is not logged in, inform them they need to authenticate:
-
-**Tell the user:**
-> "You need to authenticate with GitHub CLI first. Please run: `gh auth login` and follow the prompts to authenticate. I cannot handle authentication for security reasons - you'll need to complete this step yourself."
-
-**Do not attempt to:**
-- Run `gh auth login` directly
-- Handle credentials or tokens
-- Store authentication information
-
-The user must complete authentication in their own terminal session.
+When a `gh` command fails because nobody is signed in, ask the user to run `gh auth login` in their own terminal. Don't run it yourself, and don't handle or store tokens.
 
 ### Verifying Repository Context
 
@@ -242,7 +218,6 @@ Common errors:
 
 ## Best Practices
 
-1. **Always verify authentication** before attempting operations
 2. **Use `--json` output** for scripting and automation
 3. **Specify `--repo`** when working with multiple repositories
 4. **Use `--help`** to discover command options
@@ -284,11 +259,4 @@ Combine `gh` with other tools for powerful workflows:
 while read test; do
   gh issue create --title "Fix: $test" --label "test-failure"
 done < failed-tests.txt
-
-# Auto-merge PRs that pass CI
-for pr in $(gh pr list --json number --jq '.[].number'); do
-  if gh pr checks $pr | grep -q "All checks"; then
-    gh pr merge $pr --auto --squash
-  fi
-done
 ```
